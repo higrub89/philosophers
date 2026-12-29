@@ -43,6 +43,10 @@ typedef struct s_sim
 	long			time_to_sleep;
 	long			start_time;
 
+	int				forks_init;
+	int				write_mutex_init;
+	int				sim_mutex_init;
+	int				threads_created;
 	t_philo			*philos;
 	pthread_mutex_t	*forks;
 	pthread_mutex_t	write_mutex;

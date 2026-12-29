@@ -16,7 +16,7 @@ static void	*handle_one_philosopher(t_philo *philo)
 {
 	pthread_mutex_lock(philo->left_fork);
 	print_status(philo, "has taken a fork", 0);
-	usleep(philo->sim->time_to_die * 1000 + 10000);
+	precise_usleep(philo->sim->time_to_die, philo->sim);
 	pthread_mutex_unlock(philo->left_fork);
 	return (NULL);
 }
@@ -52,27 +52,48 @@ void	*philo_routine(void *arg)
 		return (philo_loop(philo));
 }
 
-int	start_simulation(t_sim *sim)
+static void	join_threads(t_sim *sim, int stop)
 {
-	int			i;
-	pthread_t	monitor_thread;
+	int	i;
 
-	i = 0;
-	while (i < sim->num_philos)
+	if (stop && sim->sim_mutex_init)
 	{
-		if (pthread_create(&sim->philos[i].thread, NULL, &philo_routine,
-				&sim->philos[i]) != 0)
-			return (display_error("Failed to create the thread for philo"), 0);
-		i++;
+		pthread_mutex_lock(&sim->sim_mutex);
+		sim->simulation_should_end = 1;
+		pthread_mutex_unlock(&sim->sim_mutex);
 	}
-	if (pthread_create(&monitor_thread, NULL, &monitor_routine, sim) != 0)
-		return (display_error("Failure to create monitor thread"), 0);
 	i = 0;
-	while (i < sim->num_philos)
+	while (i < sim->threads_created)
 	{
 		pthread_join(sim->philos[i].thread, NULL);
 		i++;
 	}
+	sim->threads_created = 0;
+}
+
+int	start_simulation(t_sim *sim)
+{
+	pthread_t	monitor_thread;
+
+	sim->threads_created = 0;
+	while (sim->threads_created < sim->num_philos)
+	{
+		if (pthread_create(&sim->philos[sim->threads_created].thread, NULL,
+				&philo_routine, &sim->philos[sim->threads_created]) != 0)
+		{
+			display_error("Failed to create the thread for philo");
+			join_threads(sim, 1);
+			return (0);
+		}
+		sim->threads_created++;
+	}
+	if (pthread_create(&monitor_thread, NULL, &monitor_routine, sim) != 0)
+	{
+		display_error("Failure to create monitor thread");
+		join_threads(sim, 1);
+		return (0);
+	}
+	join_threads(sim, 0);
 	pthread_join(monitor_thread, NULL);
 	return (1);
 }

@@ -21,12 +21,15 @@ static int	init_mutex(t_sim *sim)
 	{
 		if (pthread_mutex_init(&sim->forks[i], NULL) != 0)
 			return (display_error("Failed to initialize mutex fork"), 0);
+		sim->forks_init++;
 		i++;
 	}
 	if (pthread_mutex_init(&sim->write_mutex, NULL) != 0)
 		return (display_error("Failed to initialize mutex write"), 0);
+	sim->write_mutex_init = 1;
 	if (pthread_mutex_init(&sim->sim_mutex, NULL) != 0)
 		return (display_error("Failed to initialize mutex simulation"), 0);
+	sim->sim_mutex_init = 1;
 	return (1);
 }
 
@@ -52,20 +55,24 @@ static void	init_philos(t_sim *sim)
 
 int	init_simulation(t_sim *sim)
 {
+	if (!sim)
+		return (0);
+	sim->philos = NULL;
+	sim->forks = NULL;
+	sim->forks_init = 0;
+	sim->write_mutex_init = 0;
+	sim->sim_mutex_init = 0;
+	sim->threads_created = 0;
+	sim->simulation_should_end = 0;
 	sim->philos = malloc(sizeof(t_philo) * sim->num_philos);
 	if (!sim->philos)
 		return (display_error("Malloc failed for philosophers"), 0);
 	memset(sim->philos, 0, sizeof(t_philo) * sim->num_philos);
 	sim->forks = malloc(sizeof(pthread_mutex_t) * sim->num_philos);
 	if (!sim->forks)
-		return (free(sim->philos), display_error("Malloc failed for forks"),
-			0);
+		return (display_error("Malloc failed for forks"), 0);
 	if (!init_mutex(sim))
-	{
-		free(sim->philos);
-		free(sim->forks);
 		return (0);
-	}
 	sim->start_time = get_current_time();
 	init_philos(sim);
 	return (1);
