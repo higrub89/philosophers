@@ -19,17 +19,23 @@ static void	cleanup(t_sim *sim)
 	if (!sim)
 		return ;
 	i = 0;
-	while (i < sim->num_philos && sim->forks)
+	while (sim->forks && i < sim->forks_init)
 	{
 		pthread_mutex_destroy(&sim->forks[i]);
 		i++;
 	}
-	pthread_mutex_destroy(&sim->write_mutex);
-	pthread_mutex_destroy(&sim->sim_mutex);
-	if (sim->philos)
-		free(sim->philos);
-	if (sim->forks)
-		free(sim->forks);
+	if (sim->write_mutex_init)
+		pthread_mutex_destroy(&sim->write_mutex);
+	if (sim->sim_mutex_init)
+		pthread_mutex_destroy(&sim->sim_mutex);
+	free(sim->philos);
+	free(sim->forks);
+	sim->philos = NULL;
+	sim->forks = NULL;
+	sim->forks_init = 0;
+	sim->write_mutex_init = 0;
+	sim->sim_mutex_init = 0;
+	sim->threads_created = 0;
 }
 
 int	main(int argc, char **argv)
