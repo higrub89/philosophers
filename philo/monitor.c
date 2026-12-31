@@ -18,21 +18,20 @@ static int	has_philo_died(t_philo *philo)
 	int		died;
 
 	died = 0;
+	pthread_mutex_lock(&philo->sim->write_mutex);
 	pthread_mutex_lock(&philo->sim->sim_mutex);
 	current_time = get_current_time();
 	if (current_time - philo->last_meal_time >= philo->sim->time_to_die
 		&& !philo->sim->simulation_should_end)
 	{
 		philo->sim->simulation_should_end = 1;
+		printf("%ld %d died\n",
+			current_time - philo->sim->start_time, philo->id);
 		died = 1;
 	}
 	pthread_mutex_unlock(&philo->sim->sim_mutex);
-	if (died)
-	{
-		print_status(philo, "died", 1);
-		return (1);
-	}
-	return (0);
+	pthread_mutex_unlock(&philo->sim->write_mutex);
+	return (died);
 }
 
 static int	have_all_eaten(t_sim *sim)

@@ -39,11 +39,21 @@ static void	take_forks(t_philo *philo)
 void	philo_eat(t_philo *philo)
 {
 	take_forks(philo);
+	pthread_mutex_lock(&philo->sim->write_mutex);
 	pthread_mutex_lock(&philo->sim->sim_mutex);
+	if (philo->sim->simulation_should_end)
+	{
+		pthread_mutex_unlock(&philo->sim->sim_mutex);
+		pthread_mutex_unlock(&philo->sim->write_mutex);
+		drop_forks(philo);
+		return ;
+	}
 	philo->last_meal_time = get_current_time();
+	printf("%ld %d is eating\n",
+		philo->last_meal_time - philo->sim->start_time, philo->id);
 	philo->meals_eating++;
 	pthread_mutex_unlock(&philo->sim->sim_mutex);
-	print_status(philo, "is eating", 0);
+	pthread_mutex_unlock(&philo->sim->write_mutex);
 	precise_usleep(philo->sim->time_to_eat, philo->sim);
 	drop_forks(philo);
 }
