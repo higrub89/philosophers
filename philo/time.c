@@ -18,7 +18,7 @@ long	get_current_time(void)
 
 	if (gettimeofday(&tv, NULL) != 0)
 	{
-		printf("Error: gettimeofday Failed\n");
+		display_error("gettimeofday Failed");
 		return (0);
 	}
 	return ((tv.tv_sec * 1000) + (tv.tv_usec / 1000));
@@ -34,17 +34,17 @@ void	precise_usleep(long time_in_ms, t_sim *sim)
 	long	start_time;
 	long	wake_up_time;
 
+	if (time_in_ms <= 0)
+		return ;
 	start_time = get_current_time();
-	wake_up_time = start_time + time_in_ms;
+	if (start_time > LONG_MAX - time_in_ms)
+		wake_up_time = LONG_MAX;
+	else
+		wake_up_time = start_time + time_in_ms;
 	while (get_current_time() < wake_up_time)
 	{
-		pthread_mutex_lock(&sim->sim_mutex);
-		if (sim->simulation_should_end)
-		{
-			pthread_mutex_unlock(&sim->sim_mutex);
+		if (sim_should_end(sim))
 			break ;
-		}
-		pthread_mutex_unlock(&sim->sim_mutex);
 		usleep(500);
 	}
 }

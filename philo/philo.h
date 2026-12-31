@@ -13,6 +13,7 @@
 #ifndef PHILO_H
 # define PHILO_H
 
+# include <limits.h>
 # include <pthread.h>
 # include <stdio.h>
 # include <stdlib.h>
@@ -20,7 +21,9 @@
 # include <sys/time.h>
 # include <unistd.h>
 
-// Estructura para los filosofos.
+# define MAX_PHILOS 200
+
+/* Philosopher structure. */
 typedef struct s_philo
 {
 	pthread_t		thread;
@@ -32,7 +35,7 @@ typedef struct s_philo
 	struct s_sim	*sim;
 }					t_philo;
 
-// Estructura para la simulacion.
+/* Simulation structure. */
 typedef struct s_sim
 {
 	int				num_philos;
@@ -54,42 +57,42 @@ typedef struct s_sim
 
 }					t_sim;
 
-// time.c
+/* time.c */
 
 long				get_current_time(void);
 void				precise_usleep(long time_in_ms, t_sim *sim);
 long				get_time_since(long start_time);
 
-// utils.c
+/* utils.c */
 
 void				print_status(t_philo *philo, const char *status,
 						int force_print);
 void				display_error(char *message);
 long				ft_atol(const char *str);
 size_t				ft_strlen(char *s);
+int					sim_should_end(t_sim *sim);
 
-// Parser.c
+/* parser.c */
 
 int					parse_args(t_sim *sim, int ac, char **av);
 
-// init.c
+/* init.c */
 
 int					init_simulation(t_sim *sim);
 
-// main.c
+/* main.c */
 
 int					main(int ac, char **av);
 
-// Simulation.c
+/* simulation.c */
 
-void				*philo_routine(void *arg);
 int					start_simulation(t_sim *sim);
 
-// Monitor.c
+/* monitor.c */
 
 void				*monitor_routine(void *arg);
 
-// actions.c
+/* actions.c */
 
 void				philo_eat(t_philo *philo);
 void				philo_sleep(t_philo *philo);

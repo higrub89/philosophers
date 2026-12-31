@@ -16,6 +16,7 @@ long	ft_atol(const char *str)
 {
 	long	num;
 	int		sign;
+	int		digit;
 
 	num = 0;
 	sign = 1;
@@ -29,7 +30,10 @@ long	ft_atol(const char *str)
 	}
 	while (*str >= '0' && *str <= '9')
 	{
-		num = num * 10 + (*str - '0');
+		digit = *str - '0';
+		if (num > (LONG_MAX - digit) / 10)
+			return (-1);
+		num = num * 10 + digit;
 		str++;
 	}
 	return (num * sign);
@@ -68,4 +72,14 @@ void	print_status(t_philo *philo, const char *status, int force_print)
 		printf("%ld %d %s\n", timestam, philo->id, status);
 	}
 	pthread_mutex_unlock(&philo->sim->write_mutex);
+}
+
+int	sim_should_end(t_sim *sim)
+{
+	int	ended;
+
+	pthread_mutex_lock(&sim->sim_mutex);
+	ended = sim->simulation_should_end;
+	pthread_mutex_unlock(&sim->sim_mutex);
+	return (ended);
 }

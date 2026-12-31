@@ -60,12 +60,27 @@ void	philo_eat(t_philo *philo)
 
 void	philo_sleep(t_philo *philo)
 {
+	if (sim_should_end(philo->sim))
+		return ;
 	print_status(philo, "is sleeping", 0);
 	precise_usleep(philo->sim->time_to_sleep, philo->sim);
 }
 
 void	philo_think(t_philo *philo)
 {
+	long	think_time;
+
+	if (sim_should_end(philo->sim))
+		return ;
 	print_status(philo, "is thinking", 0);
-	usleep(1000);
+	if (philo->sim->num_philos % 2 == 1)
+	{
+		think_time = (philo->sim->time_to_eat * 2) - philo->sim->time_to_sleep;
+		if (think_time > 0)
+			precise_usleep(think_time / 2, philo->sim);
+		else
+			usleep(500);
+	}
+	else
+		usleep(500);
 }

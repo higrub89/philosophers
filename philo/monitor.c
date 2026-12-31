@@ -80,7 +80,6 @@ void	*monitor_routine(void *arg)
 	t_sim	*sim;
 
 	sim = (t_sim *)arg;
-	usleep(sim->time_to_die / 2 * 1000);
 	while (1)
 	{
 		if (check_death_and_meals(sim))
