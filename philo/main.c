@@ -55,7 +55,6 @@ int	main(int argc, char **argv)
 		cleanup(&sim);
 		return (1);
 	}
-	printf("-----Simulación Terminada-----\n");
 	cleanup(&sim);
 	return (0);
 }
