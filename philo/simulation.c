@@ -25,23 +25,20 @@ static void	*philo_loop(t_philo *philo)
 {
 	if (philo->id % 2 == 0)
 		precise_usleep(philo->sim->time_to_eat / 2, philo->sim);
-	while (1)
+	while (!sim_should_end(philo->sim))
 	{
-		pthread_mutex_lock(&philo->sim->sim_mutex);
-		if (philo->sim->simulation_should_end)
-		{
-			pthread_mutex_unlock(&philo->sim->sim_mutex);
-			break ;
-		}
-		pthread_mutex_unlock(&philo->sim->sim_mutex);
 		philo_eat(philo);
+		if (sim_should_end(philo->sim))
+			break ;
 		philo_sleep(philo);
+		if (sim_should_end(philo->sim))
+			break ;
 		philo_think(philo);
 	}
 	return (NULL);
 }
 
-void	*philo_routine(void *arg)
+static void	*philo_routine(void *arg)
 {
 	t_philo	*philo;
 

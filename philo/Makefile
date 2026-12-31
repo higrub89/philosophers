@@ -14,7 +14,7 @@ NAME        := philo
 
 CC          := gcc
 CFLAGS      := -Wall -Wextra -Werror -pthread
-OPTFLAGS    ?= -O2
+OPTFLAGS    ?= -O1
 
 SRC_DIR     := ./
 OBJ_DIR     := obj
